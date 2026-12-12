@@ -99,7 +99,7 @@ def _blocked(path: str) -> str | None:
     if SYSTEM == "Windows":
         bad = [os.environ.get(v, "") for v in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")]
     elif SYSTEM == "Darwin":
-        bad = ["/System", "/Library", "/Applications", "/usr", "/bin", "/sbin", "/private/var", "/opt"]
+        bad = ["/System", "/Library", "/Applications", "/usr", "/bin", "/sbin", "/opt", "/private/etc", "/private/var/db", "/private/var/root"]
     else:
         bad = ["/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/boot", "/var", "/opt", "/snap", "/proc", "/sys", "/dev"]
     for b in filter(None, bad):
