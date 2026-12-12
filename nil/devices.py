@@ -98,7 +98,7 @@ def _windows_volumes(raw: dict) -> dict[str, list[dict]]:
     return out
 
 
-def _protected_letters(raw: dict) -> dict[str, str]:
+def _protected_letters(raw: dict, guard_self: bool = True) -> dict[str, str]:
     letters = {}
     sysdrive = _text(raw.get("sysdrive")).rstrip(":\\").upper()
     if sysdrive:
@@ -108,7 +108,7 @@ def _protected_letters(raw: dict) -> dict[str, str]:
         if len(n) > 1 and n[1] == ":":
             letters.setdefault(n[0].upper(), "Windows keeps its page file on it")
     exe = os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__)
-    if len(exe) > 1 and exe[1] == ":":
+    if guard_self and len(exe) > 1 and exe[1] == ":":
         letters.setdefault(exe[0].upper(), "Nil itself is running from it")
     return letters
 
@@ -116,12 +116,12 @@ def _protected_letters(raw: dict) -> dict[str, str]:
 GUARD_LETTERS: dict[str, str] = {}   # drive letters Nil must never format or delete, from the last scan
 
 
-def windows_from_raw(raw: dict) -> list[dict]:
+def windows_from_raw(raw: dict, guard_self: bool = True) -> list[dict]:
     """Turn the PowerShell JSON into device dicts. Separate from the OS call so it's testable."""
     disks = {str(d.get("Number")): d for d in _as_list(raw.get("disks"))}
     wmi = {str(w.get("Index")): w for w in _as_list(raw.get("wmi"))}
     volumes = _windows_volumes(raw)
-    guard = _protected_letters(raw)
+    guard = _protected_letters(raw, guard_self)
     GUARD_LETTERS.clear()
     GUARD_LETTERS.update(guard)
     out = []
@@ -350,7 +350,8 @@ def reset_demo() -> None:
 
 def demo_devices() -> list[dict]:
     out = []
-    for d in windows_from_raw(_DEMO_RAW):
+    # The demo drives are made up: where Nil happens to sit on this PC says nothing about them.
+    for d in windows_from_raw(_DEMO_RAW, guard_self=False):
         path = os.path.join(DEMO_DIR, f"demo-{d['number']}.img")
         _ensure_demo_file(path)
         d.update(display_size=d["size"], size=DEMO_BACKING, path=path, demo=True)

@@ -199,3 +199,13 @@ def test_engine_side_watcher_tells_the_window(tmp_path, monkeypatch):
     sig.write_text("two")                      # a drive was plugged in
     time.sleep(2.5)
     assert any("nilDevicesChanged" in c for c in calls)
+
+
+def test_demo_drives_ignore_where_nil_is_installed(monkeypatch):
+    """On a PC where Nil sits on D:, the made-up demo drives must not inherit that guard (real drives do)."""
+    from nil import devices
+    monkeypatch.setattr(devices.os.path, "abspath", lambda p: "D:\\nil\\Nil.exe")
+    assert devices._protected_letters({}, guard_self=True) == {"D": "Nil itself is running from it"}
+    assert devices._protected_letters({}, guard_self=False) == {}
+    nvme = [d for d in devices.demo_devices() if d["kind"] == "nvme"]
+    assert nvme and any(d["protected"] == "" for d in nvme)
