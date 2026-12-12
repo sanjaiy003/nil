@@ -12,6 +12,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Publish this version (e.g. 0.5.1). Leave empty to only build and test."
+        required: false
+        default: ""
 
 env:
   GH_TOKEN: ${{ github.token }}       # GitHub API lookups of the helper tools' newest versions
@@ -74,7 +79,7 @@ jobs:
         with: { name: boot, path: dist/nil-boot.iso, compression-level: 0 }
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
     needs: [windows, mac, linux, boot]
     runs-on: ubuntu-latest
     # the release key lives only in this environment, and it waits for the owner's approval
@@ -90,7 +95,8 @@ jobs:
           NIL_RELEASE_KEY: ${{ secrets.NIL_RELEASE_KEY }}
         run: |
           pip install -q cryptography
-          V="${GITHUB_REF_NAME#v}"
+          V="${{ inputs.version }}"; V="${V:-${GITHUB_REF_NAME#v}}"; V="${V#v}"
+          echo "V=$V" >> "$GITHUB_ENV"
           python ci/tools_manifest.py "$V" out > out/tools.json
           printf '%s' "$NIL_RELEASE_KEY" > /tmp/key.pem
           python release.py "$V" --key /tmp/key.pem --windows out/Nil.exe --mac out/Nil-mac.zip \
@@ -100,6 +106,6 @@ jobs:
           sha256sum out/nil-boot.iso | awk '{print $1"  nil-boot.iso"}' > out/nil-boot.iso.sha256
       - name: Publish
         run: |
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Nil ${GITHUB_REF_NAME#v}" \
+          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Nil $V" \
             --notes-file RELEASE_NOTES.md out/Nil.exe out/Nil.dmg out/Nil-mac.zip out/Nil-linux-x86_64 \
             out/nil-boot.iso out/nil-boot.iso.sha256 out/latest.json $(ls out/tools-*-darwin.zip 2>/dev/null)
