@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -44,8 +45,22 @@ def main():
         latest = get(f"https://dl.google.com/android/repository/platform-tools-latest-{plat}.zip")
         props = zipfile.ZipFile(io.BytesIO(latest)).read("platform-tools/source.properties").decode()
         rev = re.search(r"Pkg\.Revision=([\d.]+)", props).group(1)
-        url = f"https://dl.google.com/android/repository/platform-tools_r{rev}-{plat}.zip"
-        data = get(url)
+        url, data = None, None
+        names = [plat] + (["win"] if plat == "windows" else ["mac"] if plat == "darwin" else [])
+        for name in names:                       # Google names the Windows file "-win" on newer releases
+            try_url = f"https://dl.google.com/android/repository/platform-tools_r{rev}-{name}.zip"
+            try:
+                data = get(try_url)
+            except urllib.error.HTTPError as e:
+                print(f"{try_url}: {e.code}", file=sys.stderr)
+                continue
+            url = try_url
+            break
+        if url is None or sha(data) != sha(latest):
+            # No fixed-version address matched today's file: fall back to the "latest" address with its
+            # checksum. If Google later swaps the file, installed copies reject it and keep the bundled adb.
+            print(f"android-{plat}: using the latest address for r{rev}", file=sys.stderr)
+            url, data = f"https://dl.google.com/android/repository/platform-tools-latest-{plat}.zip", latest
         out[f"android-{plat}"] = {"url": url, "sha256": sha(data), "version": rev, "kind": "zip",
                                   **({"signer": "Google"} if plat == "windows" else {})}
     url, tag = latest_asset("smartmontools/smartmontools", r"win32-setup\.exe$")
