@@ -1,9 +1,14 @@
 @echo off
 REM Everything is also written to build.log, so a failed build can be read afterwards.
-if not "%~1"=="--logged" (
-  call "%~f0" --logged > build.log 2>&1
-  exit /b %errorlevel%
-)
+REM (No brackets here: inside a bracketed block %errorlevel% is read before the build runs.)
+if "%~1"=="--logged" goto build
+call "%~f0" --logged > build.log 2>&1
+set NIL_RC=%errorlevel%
+type build.log
+if not "%NIL_RC%"=="0" exit /b %NIL_RC%
+if not exist dist\Nil.exe (echo dist\Nil.exe was not made & exit /b 1)
+exit /b 0
+:build
 REM Builds dist\Nil.exe on Windows.
 REM Nil fetches its helper tools itself (adb for Android, smartctl for drive health, iPhone tools).
 REM The build puts the current ones inside Nil.exe too, so it works even offline on first start.

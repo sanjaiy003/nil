@@ -33,9 +33,9 @@ jobs:
         with: { python-version: "3.12" }
       - name: Build
         shell: cmd
-        run: build.bat || (type build.log & exit /b 1)
+        run: build.bat
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: dist/Nil.exe }
+        with: { name: windows, path: dist/Nil.exe, if-no-files-found: error }
 
   mac:
     runs-on: macos-latest          # Apple Silicon
@@ -51,6 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: mac
+          if-no-files-found: error
           path: |
             dist/Nil-mac.zip
             dist/Nil.dmg
@@ -65,7 +66,7 @@ jobs:
       - name: Build
         run: PYTHON=/usr/bin/python3 ./build.sh
       - uses: actions/upload-artifact@v4
-        with: { name: linux, path: dist/Nil-linux-x86_64 }
+        with: { name: linux, path: dist/Nil-linux-x86_64, if-no-files-found: error }
 
   boot:
     runs-on: ubuntu-24.04
@@ -76,7 +77,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y python3-qrcode
           sudo ./boot/build.sh all
       - uses: actions/upload-artifact@v4
-        with: { name: boot, path: dist/nil-boot.iso, compression-level: 0 }
+        with: { name: boot, path: dist/nil-boot.iso, compression-level: 0, if-no-files-found: error }
 
   release:
     if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
