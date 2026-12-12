@@ -1,0 +1,61 @@
+"""Release step: list the helper tools every Nil should have, with exact download addresses and checksums.
+
+Android's adb comes straight from Google, smartmontools and the iPhone tools for Windows from their
+official GitHub releases (version-pinned addresses that never change), and the Mac helpers that Nil's
+build compiled from source from this release. latest.json is signed afterwards, so each installed Nil
+only accepts these exact files.
+
+    python ci/tools_manifest.py <version> <dir-with-built-mac-tool-zips> > tools.json
+"""
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import urllib.request
+import zipfile
+
+REPO = os.environ.get("GITHUB_REPOSITORY", "sanjaiy003/nil")
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Nil-release"}), timeout=300) as r:
+        return r.read()
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def latest_asset(repo, pattern):
+    rel = json.loads(get(f"https://api.github.com/repos/{repo}/releases/latest"))
+    a = next(a for a in rel["assets"] if re.search(pattern, a["name"]))
+    return a["browser_download_url"], rel["tag_name"]
+
+
+def main():
+    version, built = sys.argv[1], sys.argv[2]
+    out = {}
+    for plat in ("windows", "darwin", "linux"):
+        latest = get(f"https://dl.google.com/android/repository/platform-tools-latest-{plat}.zip")
+        props = zipfile.ZipFile(io.BytesIO(latest)).read("platform-tools/source.properties").decode()
+        rev = re.search(r"Pkg\.Revision=([\d.]+)", props).group(1)
+        url = f"https://dl.google.com/android/repository/platform-tools_r{rev}-{plat}.zip"
+        data = get(url)
+        out[f"android-{plat}"] = {"url": url, "sha256": sha(data), "version": rev, "kind": "zip",
+                                  **({"signer": "Google"} if plat == "windows" else {})}
+    url, tag = latest_asset("smartmontools/smartmontools", r"win32-setup\.exe$")
+    out["health-windows"] = {"url": url, "sha256": sha(get(url)), "version": tag, "kind": "installer", "signer": "*"}
+    url, tag = latest_asset("libimobiledevice-win32/imobiledevice-net", r"win-x64\.zip$")
+    out["iphone-windows"] = {"url": url, "sha256": sha(get(url)), "version": tag, "kind": "zip"}
+    for key in ("health", "iphone"):
+        p = os.path.join(built, f"tools-{key}-darwin.zip")
+        if os.path.exists(p):
+            out[f"{key}-darwin"] = {"url": f"https://github.com/{REPO}/releases/download/v{version}/tools-{key}-darwin.zip",
+                                    "sha256": sha(open(p, "rb").read()), "version": version, "kind": "zip"}
+    json.dump(out, sys.stdout, indent=2)
+
+
+if __name__ == "__main__":
+    main()

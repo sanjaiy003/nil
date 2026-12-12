@@ -1,0 +1,5 @@
+import os
+import tempfile
+
+# Tests never touch Nil's real data folder (keys, profile, boot image) on the computer running them.
+os.environ.setdefault("NIL_DATA_DIR", tempfile.mkdtemp(prefix="nil-test-data-"))

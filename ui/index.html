@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="nil.png">
+<title>Nil</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="rail">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M10 22 22 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div>
+      <div class="word">nil</div>
+      <div class="tag">Erase it so nothing comes back</div>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="drives" aria-selected="true">Drives</button>
+    <button role="tab" data-tab="phones" aria-selected="false">Phones</button>
+    <button role="tab" data-tab="laptop" aria-selected="false">Laptop</button>
+    <button role="tab" data-tab="files" aria-selected="false">Files</button>
+  </div>
+  <div id="list" class="list" aria-live="polite"></div>
+  <div class="rail-foot">
+    <div id="mode"></div>
+    <div id="upd" class="upd" hidden></div>
+    <div class="foot-actions">
+      <button class="ghost" id="refresh">Refresh</button>
+      <button class="ghost" id="certs" data-goto="history">History</button>
+      <button class="ghost" id="settings" data-goto="settings">Settings</button>
+    </div>
+  </div>
+</aside>
+<main id="stage" tabindex="-1"></main>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+<script src="features.js"></script>
+<script src="i18n.js"></script>
+</body>
+</html>

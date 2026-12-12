@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv*/
+build/
+dist/
+tools/*
+!tools/README.txt
+Nil.spec
+build.log
+*.pem
