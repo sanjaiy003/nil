@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nil: erase it so nothing comes back</title>
+<meta name="description" content="Nil erases drives, pen drives, memory cards, phones and laptops with the method that actually works for each, checks the result, and proves it with a signed certificate. Free for Windows, Mac and Linux.">
+<meta property="og:title" content="Nil: erase it so nothing comes back">
+<meta property="og:description" content="Erase drives, phones and laptops before you sell them. Checked, graded honestly, and proven with a signed certificate.">
+<meta property="og:image" content="https://sanjaiy003.github.io/nil/assets/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/nil.png">
+<style>
+@font-face { font-family: "Schibsted Grotesk"; src: url("assets/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+:root {
+  --chalk: #eef0ec; --paper: #f8f9f6; --ink: #1b2430; --slate: #59636f; --line: #d3d8d0;
+  --erase: #2747d9; --ok: #1e7a55;
+  --d1: #c9a27e; --d2: #8fa6b8; --d3: #b7867f; --d4: #9db08a; --d5: #a99bbd;
+  --wrap: 1180px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--chalk); color: var(--ink); font: 17px/1.6 "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--erase); outline-offset: 3px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
+
+/* ---- top bar */
+header.bar { position: sticky; top: 0; z-index: 10; background: rgba(238,240,236,.86); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+header.bar.scrolled { border-color: var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 26px; letter-spacing: -.04em; }
+.logo svg { width: 30px; height: 30px; }
+nav { display: flex; align-items: center; gap: 28px; font-size: 15px; }
+nav a { text-decoration: none; color: var(--slate); }
+nav a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 650; border-radius: 8px; padding: 13px 22px; border: 2px solid var(--ink); transition: transform .15s, background .15s; }
+.btn.dark { background: var(--ink); color: var(--chalk); }
+.btn.dark:hover { background: #000; }
+.btn.small { padding: 8px 14px; font-size: 15px; }
+.btn.line { background: transparent; }
+.btn.line:hover { background: var(--paper); }
+
+/* ---- hero */
+.hero { padding: 72px 0 40px; }
+.hero h1 { font-size: clamp(52px, 8.6vw, 124px); line-height: .92; letter-spacing: -.055em; font-weight: 850; margin: 0 0 48px; max-width: 13ch; }
+.hero h1 .gone { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.hero .lede { font-size: clamp(19px, 1.9vw, 23px); line-height: 1.5; color: var(--slate); max-width: 34ch; margin: 28px 0 34px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
+.hero .lede { margin-top: 0; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.cta small { color: var(--slate); font-size: 14px; }
+.cta small a { color: var(--ink); }
+
+/* the sector field */
+.field-box { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 18px; }
+.field-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--slate); margin-bottom: 14px; }
+.field-head b { color: var(--ink); font-weight: 650; }
+canvas#field { display: block; width: 100%; aspect-ratio: 16 / 10; }
+.field-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 14px; color: var(--slate); min-height: 32px; }
+.verdict { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; color: var(--ok); opacity: 0; transform: translateY(4px); transition: opacity .5s, transform .5s; }
+.verdict.on { opacity: 1; transform: none; }
+.verdict i { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); }
+#pct { font-variant-numeric: tabular-nums; }
+
+/* ---- statement */
+.statement { padding: 110px 0 90px; }
+.statement p { font-size: clamp(30px, 4.2vw, 54px); line-height: 1.12; letter-spacing: -.035em; font-weight: 700; max-width: 22ch; margin: 0; }
+.statement p span { color: var(--slate); }
+
+/* ---- per storage type */
+section { scroll-margin-top: 80px; }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 56px; padding: 40px 0 28px; border-top: 2px solid var(--ink); }
+.sec-head h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -.035em; margin: 0; }
+.sec-head p { margin: 0; color: var(--slate); max-width: 52ch; }
+.kinds { list-style: none; margin: 0 0 100px; padding: 0; }
+.kinds li { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.4fr) 140px; gap: 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.kinds svg { width: 40px; height: 40px; color: var(--ink); }
+.kinds b { font-size: 20px; letter-spacing: -.02em; }
+.kinds .how { color: var(--slate); }
+.grade { justify-self: end; font-size: 14px; font-weight: 650; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+.grade.v { background: #d9ecdf; color: var(--ok); }
+.grade.b { background: #f2e7d4; color: #8a5a12; }
+
+/* ---- app shot */
+.shot { margin: 0 0 120px; }
+.shot figure { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(27,36,48,.35); background: var(--paper); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { margin-top: 18px; color: var(--slate); font-size: 15px; }
+
+/* ---- more than drives */
+.more { list-style: none; padding: 0; margin: 0 0 120px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.more li { padding: 26px 0; border-bottom: 1px solid var(--line); }
+.more h3 { font-size: 22px; letter-spacing: -.02em; margin: 0 0 6px; }
+.more p { margin: 0; color: var(--slate); }
+
+/* ---- certificate */
+.cert { background: var(--ink); color: var(--chalk); padding: 110px 0; }
+.cert-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
+.cert h2 { font-size: clamp(36px, 4.6vw, 62px); line-height: 1.02; letter-spacing: -.045em; margin: 0 0 22px; }
+.cert p { color: #b9c1cc; max-width: 46ch; }
+.cert .code { display: inline-block; margin: 14px 0 26px; font: 600 26px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .05em; color: #fff; border-bottom: 2px solid var(--erase); padding-bottom: 6px; }
+.cert .btn.line { border-color: var(--chalk); color: var(--chalk); }
+.cert .btn.line:hover { background: rgba(255,255,255,.06); }
+.paper { transform: rotate(-2.2deg); border-radius: 4px; overflow: hidden; box-shadow: 0 50px 90px -30px rgba(0,0,0,.6); }
+.paper img { display: block; width: 100%; height: auto; }
+
+/* ---- download */
+.download { padding: 120px 0 110px; }
+.download h2 { font-size: clamp(44px, 6.4vw, 92px); line-height: .95; letter-spacing: -.05em; margin: 0 0 18px; }
+.download .lede { color: var(--slate); max-width: 52ch; margin: 0 0 40px; font-size: 19px; }
+.plats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+.plat { padding: 28px 28px 30px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; }
+.plat .need { flex: 1; }
+.plat + .plat { padding-left: 28px; border-left: 1px solid var(--line); }
+.plat h3 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.02em; }
+.plat .need { color: var(--slate); font-size: 15px; margin: 0 0 20px; min-height: 48px; }
+.plat.mine { background: var(--paper); }
+.plat.mine h3::after { content: "Your computer"; margin-left: 10px; font-size: 13px; font-weight: 600; color: var(--erase); vertical-align: middle; }
+.sets { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.sets b { display: block; font-size: 17px; margin-bottom: 4px; }
+.sets span { color: var(--slate); font-size: 15px; }
+
+footer { border-top: 1px solid var(--line); padding: 36px 0 56px; color: var(--slate); font-size: 15px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: space-between; }
+footer a { color: var(--ink); }
+
+@media (max-width: 900px) {
+  nav a:not(.btn) { display: none; }
+  .hero-grid, .sec-head, .cert-grid { grid-template-columns: 1fr; gap: 36px; }
+  .kinds li { grid-template-columns: 40px 1fr; }
+  .kinds .how { grid-column: 2; }
+  .kinds .grade { grid-column: 2; justify-self: start; }
+  .more, .plats, .sets { grid-template-columns: 1fr; }
+  .plat + .plat { padding-left: 0; border-left: 0; }
+  .paper { transform: none; }
+  .wrap { padding: 0 20px; }
+}
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Nil home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M10 22 22 10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>nil</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#more">Phones &amp; laptops</a>
+      <a href="#certificate">Certificates</a>
+      <a class="btn dark small" href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+    <h1>Erase it so nothing comes <span class="gone">back</span>.</h1>
+    <div class="hero-grid">
+      <div>
+        <p class="lede">Before you sell a phone, laptop or pen drive, Nil erases it with the method that actually works for that kind of storage, checks the result, and proves it with a signed certificate.</p>
+        <div class="cta">
+          <a class="btn dark" id="hero-dl" href="#download">Download Nil, free</a>
+          <small id="hero-os">For Windows, Mac and Linux. <a href="https://github.com/sanjaiy003/nil">Open source</a>.</small>
+        </div>
+      </div>
+      <div class="field-box" aria-label="A drive being erased: coloured blocks of data turn blank as the erase passes, then the drive is checked.">
+        <div class="field-head"><span><b>SanDisk Ultra</b>, pen drive, 64 GB</span><span id="pct">0%</span></div>
+        <canvas id="field" role="img" aria-label="Drive map being erased"></canvas>
+        <div class="field-foot"><span id="phase">Overwriting every sector</span><span class="verdict" id="verdict"><i></i>Verified: nothing left to recover</span></div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section class="statement">
+    <div class="wrap">
+      <p>A factory reset or a quick format only forgets where your files are. <span>The photos, chats and documents stay on the chip until something writes over them. Nil writes over them, and then makes sure.</span></p>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>One method for each kind of storage.</h2>
+        <p>Nil reads the exact model and type of what you plug in, and uses the erase that works for it: the drive's own firmware erase where it can, a full overwrite where it can't. Every result is graded honestly. If spare flash is out of every program's reach, Nil says so instead of promising.</p>
+      </div>
+      <ul class="kinds">
+        <li><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="5" y="7" width="26" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="17" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="17" r="1.6" fill="currentColor"/></svg>
+          <b>Hard drives</b><span class="how">Every sector overwritten and read back. The boot pen drive also opens the hidden area at the end of the disk.</span><span class="grade v">Verified</span></li>
+        <li><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="13" width="30" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="8" y="15.5" width="6" height="5" fill="currentColor"/><rect x="16" y="15.5" width="6" height="5" fill="currentColor" opacity=".5"/></svg>
+          <b>NVMe SSDs</b><span class="how">The drive's own Sanitize command destroys every cell, including the hidden spare flash.</span><span class="grade v">Verified</span></li>
+        <li><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="6" width="24" height="24" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 12h14M11 17h14M11 22h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <b>SATA SSDs</b><span class="how">ATA Secure Erase from the Nil boot pen drive, with the drive unfrozen automatically.</span><span class="grade v">Verified</span></li>
+        <li><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="10" y="13" width="20" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="15" width="7" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <b>Pen drives &amp; cards</b><span class="how">Overwritten and checked. Smart erase skips parts that are already blank, so a half-empty drive finishes much sooner.</span><span class="grade b">Best-effort</span></li>
+        <li><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="10" y="3" width="16" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 29h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <b>Phones</b><span class="how">Checks encryption and account locks, fills free space on old unencrypted phones, then guides the reset step by step.</span><span class="grade v">Verified on iPhone</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="shot">
+    <div class="wrap">
+      <figure><img src="assets/app-drive.webp" width="2560" height="1640" loading="lazy"
+        alt="Nil showing a SanDisk pen drive: its model, serial number and files, a map of where data is on the drive, and the recommended erase method."></figure>
+      <p class="shotcap" style="color:var(--slate);font-size:15px;margin-top:18px">Nil looks inside the drive before it erases, so you see exactly where your data is. Nothing is written until you type the end of the drive's serial number.</p>
+    </div>
+  </section>
+
+  <section id="more">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>More than drives.</h2>
+        <p>Everything you'd need before selling, returning or recycling a device, in one app.</p>
+      </div>
+      <ul class="more">
+        <li><h3>Whole laptops</h3><p>Nil makes a boot pen drive that erases the laptop's own drive with its firmware, without Windows, even with Secure Boot on.</p></li>
+        <li><h3>Is it really empty?</h3><p>A read-only check that finds leftover photos, videos, documents and chat databases on any drive, including one you just bought.</p></li>
+        <li><h3>Files, not drives</h3><p>Shred chosen files and folders, or clear what deleted files left behind, and keep everything else.</p></li>
+        <li><h3>Several at once</h3><p>Shops erase a pile of drives in one go. Each gets its own method, check and certificate.</p></li>
+        <li><h3>Partitions</h3><p>Create, shrink, extend and format partitions by dragging, with plain-language sizes like "room for about 3,000 photos".</p></li>
+        <li><h3>தமிழ் · हिन्दी</h3><p>The main screens in Tamil and Hindi, a dark look, and step-by-step phone guides for Samsung, Xiaomi, vivo, OPPO and more.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cert" id="certificate">
+    <div class="wrap cert-grid">
+      <div>
+        <h2>Proof you can hand over.</h2>
+        <p>Every erase ends in a certificate with the device, its serial number, the method, the result and the standard it meets (NIST SP 800-88 Rev. 2). Add your shop's name and logo, and the customer's name.</p>
+        <p>It's digitally signed. Change one character and the check fails. Every computer running Nil has its own signer code, so a customer who scans the QR code can see the certificate really came from you.</p>
+        <span class="code" aria-label="Example signer code">3586-A09D-38ED-0638</span><br>
+        <a class="btn line" href="verify.html">Check a certificate</a>
+      </div>
+      <div class="paper"><img src="assets/certificate.webp" width="1640" height="2076"
+        alt="A sample Nil certificate for a SanDisk Ultra 64 GB pen drive, marked Verified erase, with the shop's details, serial number, method, customer, a QR code and the signer code."></div>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="wrap">
+      <h2>Get Nil.</h2>
+      <p class="lede">Download only the one for your computer. Nil sets up everything else by itself and keeps it up to date.</p>
+      <div class="plats">
+        <div class="plat" data-os="windows"><h3>Windows</h3><p class="need">Windows 10 or 11. If SmartScreen warns, choose More info, then Run anyway.</p>
+          <a class="btn dark" href="https://github.com/sanjaiy003/nil/releases/latest/download/Nil.exe">Download Nil.exe</a></div>
+        <div class="plat" data-os="mac"><h3>Mac</h3><p class="need">Apple Silicon Macs on macOS 11 or newer. The first time, right-click Nil and choose Open.</p>
+          <a class="btn dark" href="https://github.com/sanjaiy003/nil/releases/latest/download/Nil.dmg">Download Nil.dmg</a></div>
+        <div class="plat" data-os="linux"><h3>Linux</h3><p class="need">64-bit Ubuntu, Debian, Fedora, openSUSE or Arch. Make it executable, then open it.</p>
+          <a class="btn dark" href="https://github.com/sanjaiy003/nil/releases/latest/download/Nil-linux-x86_64">Download for Linux</a></div>
+      </div>
+      <div class="sets">
+        <div><b>Nothing else to install</b><span>Android, iPhone and drive-health helpers come built in, and the boot pen drive image downloads itself when you need it.</span></div>
+        <div><b>Updates itself</b><span>New versions of Nil, its helpers and the boot image arrive automatically. Each update is signed, so Nil only accepts genuine ones.</span></div>
+        <div><b>Private</b><span>Nil works entirely on your computer. It sends nothing about you or your devices anywhere.</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Nil is free and open source.</span>
+    <span><a href="https://github.com/sanjaiy003/nil">Source code</a> &nbsp; <a href="https://github.com/sanjaiy003/nil/releases">All releases</a> &nbsp; <a href="verify.html">Check a certificate</a></span>
+  </div>
+</footer>
+
+<script>
+/* Point the main button at the right file for this computer, and mark its column. */
+(() => {
+  const ua = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  const os = /Win/i.test(p + ua) ? "windows" : /Mac/i.test(p + ua) && !/iPhone|iPad/.test(ua) ? "mac" : /Linux|X11/i.test(p + ua) && !/Android/i.test(ua) ? "linux" : null;
+  const name = { windows: "Windows", mac: "Mac", linux: "Linux" }[os];
+  if (!os) return;
+  const col = document.querySelector(`.plat[data-os="${os}"]`);
+  col.classList.add("mine");
+  const dl = document.getElementById("hero-dl");
+  dl.href = col.querySelector("a").href;
+  dl.textContent = `Download for ${name}`;
+  document.getElementById("hero-os").innerHTML = `Free. Also for <a href="#download">other systems</a>. <a href="https://github.com/sanjaiy003/nil">Open source</a>.`;
+})();
+
+/* Sticky bar gets a hairline once you scroll. */
+addEventListener("scroll", () => document.getElementById("bar").classList.toggle("scrolled", scrollY > 8), { passive: true });
+
+/* The one moving thing: a drive map erased front to back, then checked. */
+(() => {
+  const cv = document.getElementById("field"), g = cv.getContext("2d");
+  const DATA = ["#c9a27e", "#8fa6b8", "#b7867f", "#9db08a", "#a99bbd"], BLANK = "#e4e8e1", ERASED = "#ffffff", OK = "#cfe7d8", HEAD = "#2747d9";
+  const COLS = 44, ROWS = 26;
+  let cells = [], W, H, cw, gap, rand = 7;
+  const rnd = () => (rand = (rand * 16807) % 2147483647) / 2147483647;
+  // runs of data, like files laid out on a drive
+  for (let i = 0; i < COLS * ROWS;) {
+    const len = 4 + Math.floor(rnd() * 22), used = rnd() < 0.62, col = DATA[Math.floor(rnd() * DATA.length)];
+    for (let k = 0; k < len && i < COLS * ROWS; k++, i++) cells.push(used ? col : BLANK);
+  }
+  function size() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gap = Math.max(2, W / COLS * 0.18); cw = (W - gap * (COLS - 1)) / COLS;
+  }
+  function draw(pos, checked) {
+    g.clearRect(0, 0, W, H);
+    const ch = (H - gap * (ROWS - 1)) / ROWS;
+    for (let i = 0; i < cells.length; i++) {
+      const x = (i % COLS) * (cw + gap), y = Math.floor(i / COLS) * (ch + gap);
+      g.fillStyle = i < checked ? OK : i < pos ? ERASED : cells[i];
+      g.fillRect(x, y, cw, ch);
+      if (i < pos && i >= checked) { g.strokeStyle = "#d3d8d0"; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, cw - 1, ch - 1); }
+    }
+    if (pos > 0 && pos < cells.length) {          // the erase head
+      const x = (pos % COLS) * (cw + gap), y = Math.floor(pos / COLS) * (ch + gap);
+      g.fillStyle = HEAD; g.fillRect(x - 1, y - 2, cw + 2, ch + 4);
+    }
+  }
+  const pct = document.getElementById("pct"), phase = document.getElementById("phase"), verdict = document.getElementById("verdict");
+  const N = cells.length;
+  function finish() { draw(N, N); pct.textContent = "100%"; phase.textContent = "Read back: every sector is zero"; verdict.classList.add("on"); }
+  size(); addEventListener("resize", () => { size(); draw(done ? N : last, done ? N : 0); });
+  let done = false, last = 0;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { done = true; return finish(); }
+  draw(0, 0);
+  const t0 = performance.now() + 700, ERASE = 4200, CHECK = 1300;
+  (function tick(now) {
+    const t = now - t0;
+    if (t < 0) return requestAnimationFrame(tick);
+    if (t < ERASE) {
+      const e = t / ERASE, p = Math.floor(N * (1 - Math.pow(1 - e, 1.6)));
+      last = p; draw(p, 0); pct.textContent = Math.floor(100 * p / N) + "%";
+      return requestAnimationFrame(tick);
+    }
+    if (t < ERASE + CHECK) {
+      phase.textContent = "Reading it all back";
+      draw(N, Math.floor(N * (t - ERASE) / CHECK)); pct.textContent = "100%";
+      return requestAnimationFrame(tick);
+    }
+    done = true; finish();
+  })(performance.now());
+})();
+</script>
+</body>
+</html>

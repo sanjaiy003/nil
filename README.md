@@ -1,6 +1,8 @@
+<p align="center"><a href="https://sanjaiy003.github.io/nil/"><img src="site/assets/banner.png" alt="Nil: erase it so nothing comes back. Drives, phones and laptops, erased, checked and certified. Free for Windows, Mac and Linux." width="100%"></a></p>
+
 # Nil
 
-Erase drives, pen drives, memory cards, phones and whole laptops before you sell or give them away, so the data can't be recovered. Windows, macOS and Linux.
+Erase drives, pen drives, memory cards, phones and whole laptops before you sell or give them away, so the data can't be recovered. Windows, macOS and Linux. **Website: [sanjaiy003.github.io/nil](https://sanjaiy003.github.io/nil/)**
 
 ## Download
 

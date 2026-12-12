@@ -18,8 +18,6 @@ env:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
   windows:
@@ -79,6 +77,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [windows, mac, linux, boot]
     runs-on: ubuntu-latest
+    # the release key lives only in this environment, and it waits for the owner's approval
+    environment: release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -103,18 +103,3 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Nil ${GITHUB_REF_NAME#v}" \
             --notes-file RELEASE_NOTES.md out/Nil.exe out/Nil.dmg out/Nil-mac.zip out/Nil-linux-x86_64 \
             out/nil-boot.iso out/nil-boot.iso.sha256 out/latest.json $(ls out/tools-*-darwin.zip 2>/dev/null)
-
-  pages:
-    # the certificate checker that printed certificates' QR codes open
-    if: startsWith(github.ref, 'refs/tags/v')
-    continue-on-error: true
-    runs-on: ubuntu-latest
-    environment: { name: github-pages }
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir site && cp ui/verify.html site/verify.html && cp ui/verify.html site/index.html
-      - uses: actions/configure-pages@v5
-        with: { enablement: true }
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-      - uses: actions/deploy-pages@v4
