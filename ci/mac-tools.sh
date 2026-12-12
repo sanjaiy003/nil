@@ -14,7 +14,8 @@ brew list autoconf automake libtool pkg-config openssl@3 >/dev/null 2>&1 || brew
 
 # ---- smartmontools (latest release from the official GitHub project)
 cd "$WORK"
-URL=$(curl -fsSL https://api.github.com/repos/smartmontools/smartmontools/releases/latest | python3 -c 'import json,sys; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".tar.gz")))')
+AUTH=(); [ -n "${GH_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $GH_TOKEN")   # GitHub limits anonymous API use
+URL=$(curl -fsSL "${AUTH[@]}" https://api.github.com/repos/smartmontools/smartmontools/releases/latest | python3 -c 'import json,sys; print(next(a["browser_download_url"] for a in json.load(sys.stdin)["assets"] if a["name"].endswith(".tar.gz")))')
 curl -fsSL "$URL" -o smart.tgz && tar xzf smart.tgz && cd smartmontools-*/
 ./configure --quiet --without-nvme-devicescan >/dev/null && make -j"$(sysctl -n hw.ncpu)" smartctl >/dev/null
 cp smartctl "$OUT/health/bin/smartctl"

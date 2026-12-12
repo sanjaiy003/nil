@@ -20,7 +20,10 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "sanjaiy003/nil")
 
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Nil-release"}), timeout=300) as r:
+    headers = {"User-Agent": "Nil-release"}
+    if "api.github.com" in url and os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]      # GitHub limits anonymous API use
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=300) as r:
         return r.read()
 
 

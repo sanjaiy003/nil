@@ -13,6 +13,9 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+env:
+  GH_TOKEN: ${{ github.token }}       # GitHub API lookups of the helper tools' newest versions
+
 permissions:
   contents: write
   pages: write
@@ -96,7 +99,6 @@ jobs:
           rm /tmp/key.pem
           sha256sum out/nil-boot.iso | awk '{print $1"  nil-boot.iso"}' > out/nil-boot.iso.sha256
       - name: Publish
-        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Nil ${GITHUB_REF_NAME#v}" \
             --notes-file RELEASE_NOTES.md out/Nil.exe out/Nil.dmg out/Nil-mac.zip out/Nil-linux-x86_64 \

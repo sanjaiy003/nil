@@ -175,7 +175,10 @@ def status() -> dict:
 
 # --------------------------------------------------------------------------- installing a download
 def _get(url: str, timeout: int = 60) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+    headers = dict(UA)
+    if "api.github.com" in url and os.environ.get("GH_TOKEN"):     # builds on GitHub: anonymous API use is limited
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as r:
         return r.read()
 
 
