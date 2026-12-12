@@ -242,10 +242,7 @@ async function renderSettings(st) {
     <section class="block"><h2>Look</h2>
       <div class="seg3" role="radiogroup">${[["system", "Match my computer"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) =>
         `<label><input type="radio" name="theme" value="${k}" ${prefs.theme === k ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
-      <h3>Language</h3>
-      <div class="seg3" role="radiogroup">${[["en", "English"], ["ta", "தமிழ்"], ["hi", "हिन्दी"]].map(([k, l]) =>
-        `<label><input type="radio" name="lang" value="${k}" ${(prefs.lang || "en") === k ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
-      <p class="small">Tamil and Hindi cover the main screens. Warnings, results and certificates stay in English for now, so nothing important is lost in translation.</p></section>
+</section>
     ${inst.can_install ? `<section class="block"><h2>Install Nil on this computer</h2>
       ${inst.running_installed ? `<p>Nil is installed in ${esc(inst.where)} and updates itself there.</p>`
         : `<p>Puts Nil in ${esc(inst.where)} with a Start menu and desktop shortcut, so you don't need to keep the downloaded file. It can be removed like any app.</p>
@@ -273,7 +270,6 @@ async function renderSettings(st) {
   };
   $("#pf-save").onclick = save;
   st.querySelectorAll('input[name="theme"]').forEach(r => r.onchange = async () => { applyTheme(r.value); await call("set_prefs", { theme: r.value }); });
-  st.querySelectorAll('input[name="lang"]').forEach(r => r.onchange = async () => { await call("set_prefs", { lang: r.value }); setLang(r.value); });
   $("#install")?.addEventListener("click", async e => {
     e.target.disabled = true; const r = await call("install_app");
     toast(r.error || `Installed in ${r.where}. Use the Start menu or desktop shortcut from now on.`, !!r.error); renderSettings(st);
@@ -315,7 +311,6 @@ function bindBrandGuide(st) {
     await bridgeReady();
     const p = await call("prefs");
     applyTheme(p.theme || "system");
-    if (p.lang && p.lang !== "en") setLang(p.lang);
     S.profile = await call("profile");
   } catch (e) { /* the old screens still work */ }
 })();

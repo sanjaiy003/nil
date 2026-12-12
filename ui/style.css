@@ -19,7 +19,7 @@
   --bad: #c2362b;
   --bad-tint: #f7dfdc;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
-  font-family: "Schibsted Grotesk", "Segoe UI", "Nirmala UI", system-ui, -apple-system, "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
+  font-family: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: var(--ink);

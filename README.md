@@ -1,51 +1,105 @@
-<p align="center"><a href="https://sanjaiy003.github.io/nil/"><img src="site/assets/banner.png" alt="Nil: erase it so nothing comes back. Drives, phones and laptops, erased, checked and certified. Free for Windows, Mac and Linux." width="100%"></a></p>
+<p align="center">
+  <a href="https://sanjaiy003.github.io/nil/"><img src="site/assets/banner.png" alt="Nil: erase it so nothing comes back. Drives, phones and laptops, erased, checked and certified. Free for Windows, Mac and Linux." width="100%"></a>
+</p>
 
-# Nil
+<p align="center">
+  <a href="https://github.com/sanjaiy003/nil/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sanjaiy003/nil?style=flat-square&label=release&color=1b2430"></a>
+  <img alt="Windows, Mac and Linux" src="https://img.shields.io/badge/runs_on-Windows_%7C_Mac_%7C_Linux-2747d9?style=flat-square">
+  <a href="https://github.com/sanjaiy003/nil/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/sanjaiy003/nil/build.yml?style=flat-square&label=build"></a>
+</p>
 
-Erase drives, pen drives, memory cards, phones and whole laptops before you sell or give them away, so the data can't be recovered. Windows, macOS and Linux. **Website: [sanjaiy003.github.io/nil](https://sanjaiy003.github.io/nil/)**
+<p align="center">
+  <b><a href="https://sanjaiy003.github.io/nil/">Website</a></b> &nbsp;·&nbsp;
+  <b><a href="https://github.com/sanjaiy003/nil/releases/latest">Download</a></b> &nbsp;·&nbsp;
+  <b><a href="https://sanjaiy003.github.io/nil/verify.html">Check a certificate</a></b>
+</p>
+
+<br>
+
+A factory reset or a quick format only forgets where your files are. The photos, chats and documents stay on the chip until something writes over them.
+
+**Nil writes over them, and then makes sure.** It reads the exact model and type of what you plug in, erases it with the method that actually works for that kind of storage, checks the result, and proves it with a signed certificate.
+
+<br>
 
 ## Download
 
-Get the newest version from **[Releases](https://github.com/sanjaiy003/nil/releases/latest)**. Download only the file for your computer:
+Get it from **[Releases](https://github.com/sanjaiy003/nil/releases/latest)**. You only need the one file for your computer:
 
-| Your computer | Download |
-|---|---|
-| Windows 10 / 11 | `Nil.exe` |
-| Mac (macOS 11 or newer) | `Nil.dmg` |
-| Linux (64-bit) | `Nil-linux-x86_64` |
+| | Download | Then |
+|---|---|---|
+| **Windows** 10 / 11 | [`Nil.exe`](https://github.com/sanjaiy003/nil/releases/latest/download/Nil.exe) | If SmartScreen warns, choose *More info › Run anyway* |
+| **Mac** (Apple Silicon, macOS 11+) | [`Nil.dmg`](https://github.com/sanjaiy003/nil/releases/latest/download/Nil.dmg) | The first time, right-click Nil and choose *Open* |
+| **Linux** (64-bit) | [`Nil-linux-x86_64`](https://github.com/sanjaiy003/nil/releases/latest/download/Nil-linux-x86_64) | Make it executable, then open it |
 
-That's all. Nil sets everything else up by itself and keeps it up to date:
+That's all. Nil sets up the rest itself and keeps it up to date: the Android, iPhone and drive-health helpers, the boot pen drive image, and new versions of Nil. Every update is signed, so Nil only installs genuine ones. You never need the other files in a release.
 
-- **Android, iPhone and drive-health helpers** are built into Nil (on Linux they come from your system's own packages, installed automatically).
-- **The boot pen drive image** (for erasing a laptop's own drive) is downloaded by Nil the first time you open the Laptop tab.
-- **Updates** to Nil, its helpers and the boot image arrive automatically. Every update is signed; Nil only installs genuine ones.
+<br>
 
-You never need to download the other files in a release (`nil-boot.iso`, `latest.json`, `tools-*.zip`): Nil fetches them itself.
+<p align="center"><img src="site/assets/app-drive-1x.webp" alt="Nil showing a SanDisk pen drive: its model, serial number and files, a map of where data is on the drive, and the recommended erase method." width="100%"></p>
 
-**First start:** Nil needs administrator rights to erase disks and asks for your password.
-On a Mac, the first time, right-click Nil and choose **Open** (Nil isn't notarised by Apple yet).
-On Windows, if SmartScreen warns, choose **More info › Run anyway** (Nil isn't code-signed yet).
+<p align="center"><sub>Nil looks inside the drive before it erases, so you see exactly where your data is. Nothing is written until you type the end of the drive's serial number.</sub></p>
 
-## What it does
+<br>
 
-| | |
-|---|---|
-| **Drives & cards** | Erase hard drives, SSDs, pen drives and memory cards with the method that actually works for each kind, then check the result. Erase several at once. |
-| **Partitions** | Create, format, shrink, extend, delete and rename partitions with a drag-to-size picker. |
-| **Check** | Read-only "is this drive really empty?" scan that finds leftover photos, videos, documents and chat databases. |
-| **Files** | Clear what deleted files left behind, or shred chosen files and folders, and keep everything else. |
-| **Phones** | Android and iPhone: checks encryption and account locks, guides a safe reset (with steps for Samsung, Xiaomi, vivo, OPPO and others). |
-| **Laptop** | Makes a Nil boot pen drive that erases a laptop's internal drive with the drive's own firmware erase. Works with Secure Boot. |
-| **Certificates** | Signed, printable certificate for every erase, with your shop's name, logo and signer code, and a QR code anyone can check at [sanjaiy003.github.io/nil/verify.html](https://sanjaiy003.github.io/nil/verify.html). |
+## One method for each kind of storage
 
-Every result is graded honestly. *Verified*: every addressable area was erased and checked. *Best-effort*: everything software can reach was erased and checked, but flash memory keeps spare areas no software can reach. Wording follows NIST SP 800-88 Rev. 2.
+| Storage | How Nil erases it | Result |
+|---|---|---|
+| **Hard drives** | Every sector overwritten and read back. The boot pen drive also opens the hidden area at the end of the disk. | Verified |
+| **NVMe SSDs** | The drive's own Sanitize command destroys every cell, including the hidden spare flash. | Verified |
+| **SATA SSDs** | ATA Secure Erase from the Nil boot pen drive, with the drive unfrozen automatically. | Verified |
+| **Pen drives and cards** | Overwritten and checked. Smart erase skips parts that are already blank. | Best-effort |
+| **Phones** | Checks encryption and account locks, fills free space on old unencrypted phones, guides the reset. | Verified on iPhone |
 
-Nil sends nothing about you or your devices anywhere. It only goes online for its own updates.
+Every result is graded honestly. *Verified*: every addressable area was erased and checked. *Best-effort*: everything software can reach was erased and checked, but flash memory keeps spare areas that no software can reach. Wording follows NIST SP 800-88 Rev. 2.
+
+<br>
+
+## More than drives
+
+- **Whole laptops.** Nil makes a boot pen drive that erases a laptop's own drive with its firmware, without Windows, even with Secure Boot on.
+- **Is it really empty?** A read-only check that finds leftover photos, videos, documents and chat databases on any drive.
+- **Files, not drives.** Shred chosen files and folders, or clear what deleted files left behind, and keep everything else.
+- **Several at once.** Shops erase a pile of drives in one go, each with its own method, check and certificate.
+- **Partitions.** Create, shrink, extend and format partitions by dragging.
+- **Phone guides.** Step-by-step USB debugging instructions for Samsung, Xiaomi, vivo, OPPO and more.
+
+<br>
+
+<table>
+<tr>
+<td width="50%" valign="middle">
+
+## Proof you can hand over
+
+Every erase ends in a certificate with the device, its serial number, the method, the result and the standard it meets. Add your shop's name and logo, and the customer's name.
+
+It's digitally signed: change one character and the check fails. Every computer running Nil has its own **signer code**, and the checker works it out from the signature itself, so a customer who scans the QR code can see the certificate really came from you.
+
+**[Check a certificate →](https://sanjaiy003.github.io/nil/verify.html)**
+
+</td>
+<td width="50%"><img src="site/assets/certificate.webp" alt="A sample Nil certificate for a SanDisk Ultra 64 GB pen drive, marked Verified erase, with the shop's details, a QR code and the signer code."></td>
+</tr>
+</table>
+
+<br>
+
+## Private and safe by design
+
+- **Nothing leaves your computer.** Nil sends nothing about you or your devices anywhere. It only goes online for its own signed updates.
+- **It won't erase the wrong thing.** The drive your system runs from is locked. You confirm by typing the end of the drive's serial number, and Nil looks the drive up again right before writing.
+- **Its own files are protected.** Nil's data folder, signing key and updates can only be changed by an administrator, and every download is checked against a signed checksum.
+
+<br>
 
 ## Building it yourself
 
-- Windows: `build.bat`
-- macOS / Linux: `./build.sh` (Mac helpers: `./ci/mac-tools.sh` first)
-- Nil Boot image: `sudo ./boot/build.sh all` on Ubuntu
+| | |
+|---|---|
+| Windows | `build.bat` |
+| macOS, Linux | `./build.sh` (Mac helper tools: `./ci/mac-tools.sh` first) |
+| Nil Boot image | `sudo ./boot/build.sh all` on Ubuntu |
 
-Pushing a tag such as `v0.5.0` builds everything on GitHub and publishes a signed release (see `.github/workflows/build.yml`). The release key stays private, as the repository secret `NIL_RELEASE_KEY`.
+Releases are built by GitHub Actions ([`build.yml`](.github/workflows/build.yml)): run the **build** workflow with a version number. It builds and tests all three apps and the boot image, then waits for the owner's approval before signing and publishing. The release key never appears in the code.

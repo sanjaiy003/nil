@@ -679,12 +679,12 @@ class Api:
         try:
             return json.load(open(paths.sub("prefs.json")))
         except (OSError, ValueError):
-            return {"theme": "system", "lang": "en"}
+            return {"theme": "system"}
 
     @safe
     def set_prefs(self, p: dict):
         cur = self.prefs()
-        cur.update({k: v for k, v in (p or {}).items() if k in ("theme", "lang") and isinstance(v, str) and len(v) < 12})
+        cur.update({k: v for k, v in (p or {}).items() if k == "theme" and isinstance(v, str) and len(v) < 12})
         os.makedirs(paths.root(), exist_ok=True)
         with open(paths.sub("prefs.json"), "w") as f:
             json.dump(cur, f)
