@@ -13,7 +13,6 @@ import subprocess
 import tempfile
 import threading
 import time
-import webbrowser
 
 from . import (bootmaker, certificate, devices, diskmgmt, files, fmt, health, inspect_drive, installer, log, paths,
                phone, sign, tools, update, watch, winprep)
@@ -653,6 +652,8 @@ class Api:
         return {"ok": True}
 
     def _open_path(self, p: str) -> None:
+        if os.environ.get("NIL_NO_OPEN"):          # tests and builds: never pop windows on the builder's screen
+            return
         try:
             if SYSTEM == "Windows":
                 os.startfile(p)  # type: ignore[attr-defined]

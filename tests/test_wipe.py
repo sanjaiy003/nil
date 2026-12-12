@@ -357,3 +357,13 @@ def test_map_shows_what_is_really_on_the_drive(api):
     assert sum(after) == 0                                  # blank after the erase
     api.drives()
     assert sum(api.peek(d["id"])["cells"]) == 0             # and still blank after a refresh
+
+
+def test_tests_never_open_anything_on_screen(api, monkeypatch):
+    """Making a certificate opens it in the app, but never while tests or builds run."""
+    import nil.api as a
+    opened = []
+    monkeypatch.setattr(a.os, "startfile", lambda p: opened.append(p), raising=False)
+    monkeypatch.setattr(a.subprocess, "Popen", lambda *x, **k: opened.append(x))
+    api._open_path(__file__)
+    assert opened == []
