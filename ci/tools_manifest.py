@@ -63,10 +63,14 @@ def main():
             url, data = f"https://dl.google.com/android/repository/platform-tools-latest-{plat}.zip", latest
         out[f"android-{plat}"] = {"url": url, "sha256": sha(data), "version": rev, "kind": "zip",
                                   **({"signer": "Google"} if plat == "windows" else {})}
-    url, tag = latest_asset("smartmontools/smartmontools", r"win32-setup\.exe$")
-    out["health-windows"] = {"url": url, "sha256": sha(get(url)), "version": tag, "kind": "installer", "signer": "*"}
-    url, tag = latest_asset("libimobiledevice-win32/imobiledevice-net", r"win-x64\.zip$")
-    out["iphone-windows"] = {"url": url, "sha256": sha(get(url)), "version": tag, "kind": "zip"}
+    for key, repo, pattern, extra in (
+            ("health-windows", "smartmontools/smartmontools", r"win32-setup\.exe$", {"kind": "installer", "signer": "*"}),
+            ("iphone-windows", "libimobiledevice-win32/imobiledevice-net", r"win-x64\.zip$", {"kind": "zip"})):
+        try:
+            url, tag = latest_asset(repo, pattern)
+            out[key] = {"url": url, "sha256": sha(get(url)), "version": tag, **extra}
+        except Exception as e:                   # installed copies keep the tool they were built with
+            print(f"{key}: skipped ({e})", file=sys.stderr)
     for key in ("health", "iphone"):
         p = os.path.join(built, f"tools-{key}-darwin.zip")
         if os.path.exists(p):
